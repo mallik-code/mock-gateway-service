@@ -7,7 +7,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -30,8 +30,9 @@ _templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 @router.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
 def dashboard(request: Request):
     return _templates.TemplateResponse(
+        request,
         "dashboard.html",
-        {"request": request, "db_available": is_db_available()},
+        {"db_available": is_db_available()},
     )
 
 
@@ -101,27 +102,32 @@ def api_transactions(
 
 @router.get("/api/transactions/download")
 def api_download(
-    fmt: str = Query("csv", regex="^(csv|json)$"),
+    fmt: str = Query("csv", pattern="^(csv|json)$"),
+    day: Optional[str] = Query(None, description="Single UTC day to download, formatted YYYY-MM-DD"),
+    period: Optional[str] = Query(None, pattern="^(today|7d|30d|all)$"),
     from_dt: Optional[str] = Query(None, alias="from"),
     to_dt: Optional[str] = Query(None, alias="to"),
     operation: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     scenario: Optional[str] = Query(None),
+    wallet_type: Optional[str] = Query(None),
 ):
     if not is_db_available():
         return JSONResponse({"error": "Database not configured"}, status_code=503)
 
-    f, t = _parse_range(from_dt, to_dt)
+    f, t = _resolve_download_range(day=day, period=period, from_dt=from_dt, to_dt=to_dt)
     rows = get_all_for_download(
         from_dt=f,
         to_dt=t,
         operation=operation or None,
         status=status or None,
         scenario=scenario or None,
+        wallet_type=wallet_type or None,
     )
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    filename = f"transactions_{ts}.{fmt}"
+    range_label = _download_range_label(day=day, period=period, from_dt=f, to_dt=t)
+    filename = f"transactions_{range_label}_{ts}.{fmt}"
 
     if fmt == "json":
         content = json.dumps(rows, indent=2, default=str)
@@ -168,10 +174,70 @@ def _parse_range(from_str: str | None, to_str: str | None) -> tuple[datetime | N
 def _parse_dt(s: str | None) -> datetime | None:
     if not s:
         return None
-    for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
+    normalized = s.strip().replace("Z", "+00:00")
+    try:
+        dt = datetime.fromisoformat(normalized)
+        if dt.tzinfo is None:
+            return dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        pass
+
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
         try:
             dt = datetime.strptime(s, fmt)
             return dt.replace(tzinfo=timezone.utc)
         except ValueError:
             continue
     return None
+
+
+def _resolve_download_range(
+    *,
+    day: str | None,
+    period: str | None,
+    from_dt: str | None,
+    to_dt: str | None,
+) -> tuple[datetime | None, datetime | None]:
+    if day:
+        try:
+            selected_day = date.fromisoformat(day)
+        except ValueError:
+            return None, None
+        return _day_bounds(selected_day)
+
+    if period and period != "all":
+        now = datetime.now(timezone.utc)
+        if period == "today":
+            return _day_bounds(now.date())
+        days = 7 if period == "7d" else 30
+        return now - timedelta(days=days), now
+
+    if period == "all":
+        return None, None
+
+    return _parse_range(from_dt, to_dt)
+
+
+def _day_bounds(selected_day: date) -> tuple[datetime, datetime]:
+    start = datetime.combine(selected_day, time.min, tzinfo=timezone.utc)
+    end = datetime.combine(selected_day, time.max, tzinfo=timezone.utc)
+    return start, end
+
+
+def _download_range_label(
+    *,
+    day: str | None,
+    period: str | None,
+    from_dt: datetime | None,
+    to_dt: datetime | None,
+) -> str:
+    if day:
+        return day.replace("-", "")
+    if period:
+        return period
+    if from_dt or to_dt:
+        start = from_dt.strftime("%Y%m%d") if from_dt else "start"
+        end = to_dt.strftime("%Y%m%d") if to_dt else "now"
+        return f"{start}_to_{end}"
+    return "all"

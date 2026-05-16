@@ -325,6 +325,31 @@ async def update_mock_config(body: MockConfigUpdate):
     return update_config(updates)
 
 
+@router.post(
+    "/v1/mock-gateway/wallet-ccauth",
+    response_class=Response,
+    include_in_schema=False,
+)
+async def handle_wallet_ccauth_route(
+    RNID: Annotated[str, Form(description="Tempus merchant RNID")] = "mock_rnid",
+    RNCERT: Annotated[str, Form(description="Tempus RNCERT credential")] = "mock_rncert",
+    TRANSTYPE: Annotated[str, Form(description="Transaction type - should be CCAUTH")] = "CCAUTH",
+    REPTYPE: Annotated[str, Form(description="Wallet type: APPLEPAY or GOOGLEPAY")] = "GOOGLEPAY",
+    AMOUNT: Annotated[str, Form(description="Amount in cents as integer string, e.g. '2500' for $25.00")] = "2500",
+    CURRENCY: Annotated[str, Form(description="ISO 4217 currency code")] = "USD",
+    WALLETTOKEN: Annotated[Optional[str], Form(description="Encrypted wallet token from Apple/Google Pay")] = None,
+):
+    return await _handle_wallet_ccauth_impl(
+        RNID=RNID,
+        RNCERT=RNCERT,
+        TRANSTYPE=TRANSTYPE,
+        REPTYPE=REPTYPE,
+        AMOUNT=AMOUNT,
+        CURRENCY=CURRENCY,
+        WALLETTOKEN=WALLETTOKEN,
+    )
+
+
 @router.post("/v1/mock-gateway/{operation}")
 async def handle_payment_operation(
     operation: Annotated[OperationName, Path(description="The Tempus payment operation to perform")],
@@ -458,7 +483,7 @@ The mock accepts any non-empty string. It does **not** decrypt or validate the t
 server-side and its presence is confirmed in the response via `WALLETTYPE`.
 """,
 )
-async def handle_wallet_ccauth(
+async def _handle_wallet_ccauth_impl(
     RNID: Annotated[str, Form(description="Tempus merchant RNID")] = "mock_rnid",
     RNCERT: Annotated[str, Form(description="Tempus RNCERT credential")] = "mock_rncert",
     TRANSTYPE: Annotated[str, Form(description="Transaction type — should be CCAUTH")] = "CCAUTH",
@@ -493,6 +518,9 @@ async def handle_wallet_ccauth(
     )
 
     request_data = {
+        "RNID": RNID,
+        "RNCERT": RNCERT,
+        "TRANSTYPE": TRANSTYPE,
         "REPTYPE": REPTYPE,
         "AMOUNT": AMOUNT,
         "CURRENCY": CURRENCY,

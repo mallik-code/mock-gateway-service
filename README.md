@@ -15,6 +15,30 @@ app/
 └── services/scenario_service.py  # Response builder (success, timeout, errors per scenario)
 ```
 
+## Service URLs
+
+### Local Docker / Docker Compose
+
+| Surface | URL |
+| :------ | :-- |
+| Backend base URL | `http://localhost:8083` |
+| Transaction dashboard UI | `http://localhost:8083/ui/dashboard` |
+| Swagger UI | `http://localhost:8083/docs` |
+| OpenAPI JSON | `http://localhost:8083/openapi.json` |
+| Transactions API | `http://localhost:8083/ui/api/transactions` |
+| Transactions download | `http://localhost:8083/ui/api/transactions/download?fmt=csv` |
+
+### Cloud Run
+
+The service is deployed to DEV, QA, and UAT only. Use the Cloud Run service URL for the deployed backend and append the same paths:
+
+| Environment | Cloud Run service | Backend URL | Dashboard UI |
+| :---------- | :---------------- | :---------- | :----------- |
+| DEV | `hg-hatch-pay-mock-gateway-svc-us-central1` | `<DEV_CLOUD_RUN_URL>` | `<DEV_CLOUD_RUN_URL>/ui/dashboard` |
+| QA | `hg-hatch-pay-mock-gateway-svc-us-central1` | `<QA_CLOUD_RUN_URL>` | `<QA_CLOUD_RUN_URL>/ui/dashboard` |
+| UAT us-central1 | `hg-hatch-pay-mock-gateway-svc-us-central1` | `<UAT_US_CENTRAL1_CLOUD_RUN_URL>` | `<UAT_US_CENTRAL1_CLOUD_RUN_URL>/ui/dashboard` |
+| UAT us-west4 | `hg-hatch-pay-mock-gateway-svc-us-west4` | `<UAT_US_WEST4_CLOUD_RUN_URL>` | `<UAT_US_WEST4_CLOUD_RUN_URL>/ui/dashboard` |
+
 ## Endpoints
 
 | Method | Endpoint                          | Description                                           |
@@ -26,6 +50,9 @@ app/
 | `GET`  | `/v1/mock-gateway/iframe`         | Renders the mock payment iFrame HTML page             |
 | `GET`  | `/v1/admin/config`                | View current runtime config (timeout sleep, etc.)     |
 | `PUT`  | `/v1/admin/config`                | Update runtime config without restarting the service  |
+| `GET`  | `/ui/dashboard`                   | Transaction dashboard UI                              |
+| `GET`  | `/ui/api/transactions`            | Paginated transaction list for the dashboard          |
+| `GET`  | `/ui/api/transactions/download`   | Download transaction history as CSV or JSON           |
 
 ### Supported Operations (via `{operation}` path param)
 
@@ -203,6 +230,41 @@ The `/v1/mock-gateway/{operation}` endpoint provides a **dropdown with 12 pre-bu
 - PPREQUESTPAYMENT: Success, Timeout
 
 Select an example from the dropdown, click "Try it out", and execute.
+
+## Transaction Dashboard and Downloads
+
+Access the transaction dashboard at `http://localhost:8083/ui/dashboard`.
+
+The dashboard persists mock gateway transactions when `DATABASE_URL` is configured, which Docker Compose does automatically. It supports filtering by date range, operation, status, and scenario, then downloading matching transactions as CSV or JSON.
+
+Download examples:
+
+```bash
+# Download all transactions as CSV
+curl -L "http://localhost:8083/ui/api/transactions/download?fmt=csv" -o transactions.csv
+
+# Download one UTC day
+curl -L "http://localhost:8083/ui/api/transactions/download?fmt=csv&day=2026-05-17" -o transactions_20260517.csv
+
+# Download a preset period
+curl -L "http://localhost:8083/ui/api/transactions/download?fmt=json&period=7d" -o transactions_7d.json
+
+# Download a custom period with additional filters
+curl -L "http://localhost:8083/ui/api/transactions/download?fmt=csv&from=2026-05-01T00:00:00&to=2026-05-17T23:59:59&operation=CCAUTH&status=success" -o successful_auths.csv
+```
+
+Supported download query parameters:
+
+| Parameter | Values | Notes |
+| :-------- | :----- | :---- |
+| `fmt` | `csv`, `json` | Defaults to `csv` |
+| `day` | `YYYY-MM-DD` | Downloads a single UTC day |
+| `period` | `today`, `7d`, `30d`, `all` | Overrides `from` and `to` when present |
+| `from` / `to` | ISO datetime or `YYYY-MM-DD` | Custom UTC period |
+| `operation` | `CCAUTH`, `CCCREDIT`, `CCREVERSE`, etc. | Optional |
+| `status` | `success`, `failed` | Optional |
+| `scenario` | `TIMEOUT`, `DECLINED`, etc. | Optional |
+| `wallet_type` | `APPLE_PAY`, `GOOGLE_PAY` | Optional |
 
 ## Request/Response Format
 

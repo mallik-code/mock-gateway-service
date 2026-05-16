@@ -29,7 +29,12 @@ def _extract_amount(operation: str, request_payload: dict, wallet_type: str | No
     txn = request_payload.get("TRANSACTION", request_payload)
     if wallet_type:
         # Wallet CCAUTH amounts arrive as cents (integer string) — convert to dollars
-        raw = txn.get("CCAMT") or request_payload.get("CCAMT")
+        raw = (
+            txn.get("AMOUNT")
+            or txn.get("CCAMT")
+            or request_payload.get("AMOUNT")
+            or request_payload.get("CCAMT")
+        )
         if raw is not None:
             try:
                 return float(raw) / 100.0
@@ -184,7 +189,7 @@ def get_summary(
             )
             failed_count = total - success_count
             total_volume = float(
-                session.scalar(func.sum(sub.c.amount).filter(sub.c.amount.isnot(None))) or 0
+                session.scalar(select(func.sum(sub.c.amount).filter(sub.c.amount.isnot(None)))) or 0
             )
 
             # By-operation breakdown
@@ -232,6 +237,7 @@ def get_all_for_download(
     operation: str | None = None,
     status: str | None = None,
     scenario: str | None = None,
+    wallet_type: str | None = None,
 ) -> list[dict]:
     """Return all matching rows (no pagination) for CSV/JSON download."""
     if not is_db_available():
@@ -252,6 +258,8 @@ def get_all_for_download(
                 q = q.where(GatewayTransaction.success.is_(False))
             if scenario:
                 q = q.where(GatewayTransaction.scenario == scenario)
+            if wallet_type:
+                q = q.where(GatewayTransaction.wallet_type == wallet_type)
 
             rows = session.scalars(
                 q.order_by(asc(GatewayTransaction.created_at))

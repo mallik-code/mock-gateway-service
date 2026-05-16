@@ -197,6 +197,21 @@
       <button class="btn btn-sm btn-outline-secondary ms-1" id="btnReset">Reset</button>
     </div>
     <!-- Downloads -->
+    <div class="col-6 col-md-3 col-xl-2">
+      <label class="form-label small text-secondary mb-1">Download range</label>
+      <select class="form-select form-select-sm bg-dark border-secondary text-light" id="downloadRange">
+        <option value="filters">Current filters</option>
+        <option value="day">Selected day</option>
+        <option value="today">Today</option>
+        <option value="7d">Last 7 days</option>
+        <option value="30d">Last 30 days</option>
+        <option value="all">All</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-xl-2" id="downloadDayWrap">
+      <label class="form-label small text-secondary mb-1">Day</label>
+      <input type="date" class="form-control form-control-sm bg-dark border-secondary text-light" id="downloadDay" />
+    </div>
     <div class="col-auto">
       <label class="form-label small text-secondary mb-1 d-block">&nbsp;</label>
       <button class="btn btn-sm btn-outline-success" id="btnDlCsv"><i class="bi bi-filetype-csv me-1"></i>CSV</button>
@@ -288,8 +303,17 @@
     };
   }
 
-  function buildQS(extra = {}) {
-    const f = { ...getFilters(), ...extra };
+  function getDownloadFilters() {
+    const range = document.getElementById('downloadRange').value;
+    if (range === 'filters') return getFilters();
+    if (range === 'day') {
+      return { ...getFilters(), from: null, to: null, day: document.getElementById('downloadDay').value || null };
+    }
+    return { ...getFilters(), from: null, to: null, period: range };
+  }
+
+  function buildQS(extra = {}, baseFilters = getFilters()) {
+    const f = { ...baseFilters, ...extra };
     const p = new URLSearchParams();
     Object.entries(f).forEach(([k, v]) => { if (v !== null && v !== undefined && v !== '') p.append(k, v); });
     return p.toString();
@@ -472,8 +496,17 @@
 
   // ── Download ───────────────────────────────────────────────────────────────
   function download(fmt) {
-    const qs = buildQS({ fmt });
+    const qs = buildQS({ fmt }, getDownloadFilters());
     window.location = `/ui/api/transactions/download?${qs}`;
+  }
+
+  function updateDownloadDayVisibility() {
+    const dayEl = document.getElementById('downloadDay');
+    if (!dayEl.value) dayEl.value = new Date().toISOString().substring(0, 10);
+    document.getElementById('downloadDayWrap').classList.toggle(
+      'd-none',
+      document.getElementById('downloadRange').value !== 'day'
+    );
   }
 
   // ── Auto refresh ───────────────────────────────────────────────────────────
@@ -514,6 +547,7 @@
   document.getElementById('btnAutoRefresh').addEventListener('click', toggleAutoRefresh);
   document.getElementById('btnDlCsv').addEventListener('click', () => download('csv'));
   document.getElementById('btnDlJson').addEventListener('click', () => download('json'));
+  document.getElementById('downloadRange').addEventListener('change', updateDownloadDayVisibility);
   document.querySelectorAll('[data-preset]').forEach(btn => {
     btn.addEventListener('click', () => setPreset(btn.dataset.preset));
   });
@@ -521,6 +555,7 @@
   // ── Boot ───────────────────────────────────────────────────────────────────
   loadSummary();
   loadTransactions(1);
+  updateDownloadDayVisibility();
 })();
 </script>
 </body>
