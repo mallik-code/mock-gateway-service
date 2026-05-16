@@ -1,0 +1,76 @@
+image:
+  name: us-central1-docker.pkg.dev/hg-wf7xdepfk691plrxxz1u/hg-generic/hg-generic:4
+  username: _json_key
+  password: "$HG_GCR_JSON_KEY_INFRA_DEV"
+clone:
+  depth: full
+definitions:
+  steps:
+    - step: &deploy-step-non-prod
+        name: Deploy to Cloud Run (Non-Prod)
+        runs-on:
+          - "self.hosted"
+          - "linux"
+          - "gcp"
+          - "hatchgaragelab.com"
+          - "infra"
+          - "dev"
+        artifacts:
+          - .env
+        script:
+          - chmod +x ./cicd/scripts/functions.sh
+          - source ./cicd/scripts/functions.sh
+          - gcloud-setup "$DEPLOY_SERVICE_ACCOUNT" "$DEPLOY_PROJECT_ID"
+          - build-container "$APPLICATION_ENV" "$DEPLOY_PROJECT_ID" "$DOCKER_SERVICE_NAME" "$WORKERS"
+          - deploy-cloud-run "$CLOUDRUN_NAME" "$CLOUDRUN_REGION" "$DOCKER_SERVICE_NAME" "$CLOUDRUN_SERVICE_ACCOUNT" "$MIN_INSTANCES" "$MAX_INSTANCES" "$MEMORY" "$CPUS" "$VPC_CONNECTOR"
+          - gcloud-teardown
+        services:
+          - docker
+    - step: &deploy-step-uat
+        name: Deploy to Cloud Run (UAT)
+        runs-on:
+          - "self.hosted"
+          - "linux"
+          - "gcp"
+          - "hatchgaragelab.com"
+          - "infra"
+          - "prod"
+        artifacts:
+          - .env
+        script:
+          - chmod +x ./cicd/scripts/functions.sh
+          - source ./cicd/scripts/functions.sh
+          - gcloud-setup "$DEPLOY_SERVICE_ACCOUNT" "$DEPLOY_PROJECT_ID"
+
+          - export DOCKER_SERVICE_NAME_1="$DOCKER_SERVICE_NAME-$CLOUDRUN_REGION_1"
+          - export DOCKER_SERVICE_NAME_2="$DOCKER_SERVICE_NAME-$CLOUDRUN_REGION_2"
+
+          - build-container "$APPLICATION_ENV_1" "$DEPLOY_PROJECT_ID" "$DOCKER_SERVICE_NAME_1" "$WORKERS"
+          - deploy-cloud-run "$CLOUDRUN_NAME_1" "$CLOUDRUN_REGION_1" "$DOCKER_SERVICE_NAME_1" "$CLOUDRUN_SERVICE_ACCOUNT" "$MIN_INSTANCES" "$MAX_INSTANCES" "$MEMORY" "$CPUS" "$VPC_CONNECTOR_1"
+
+          - build-container "$APPLICATION_ENV_2" "$DEPLOY_PROJECT_ID" "$DOCKER_SERVICE_NAME_2" "$WORKERS"
+          - deploy-cloud-run "$CLOUDRUN_NAME_2" "$CLOUDRUN_REGION_2" "$DOCKER_SERVICE_NAME_2" "$CLOUDRUN_SERVICE_ACCOUNT" "$MIN_INSTANCES" "$MAX_INSTANCES" "$MEMORY" "$CPUS" "$VPC_CONNECTOR_2"
+
+          - unset DOCKER_SERVICE_NAME_1
+          - unset DOCKER_SERVICE_NAME_2
+
+          - gcloud-teardown
+        services:
+          - docker
+pipelines:
+  custom:
+    deploy-development:
+      - step:
+          name: Deploy to development
+          deployment: development
+          <<: *deploy-step-non-prod
+    deploy-qa:
+      - step:
+          name: Deploy to QA
+          deployment: qa
+          <<: *deploy-step-non-prod
+    deploy-uat:
+      - step:
+          name: Deploy to UAT
+          deployment: uat
+          <<: *deploy-step-uat

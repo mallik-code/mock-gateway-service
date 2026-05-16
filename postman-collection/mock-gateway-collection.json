@@ -1,0 +1,713 @@
+{
+	"info": {
+		"_postman_id": "a9b8c7d6-e5f4-4d3c-b2a1-098765432109",
+		"name": "Hatch Pay Mock Gateway Service",
+		"description": "Collection for testing Hatch Pay Mock Gateway Service scenarios.\n\nScenario Trigger Guide:\n- CCAUTH: CCAMT 1.0=TIMEOUT, 2.0=RETRYABLE_ERROR(-153), 3.0=GATEWAY_TIMEOUT(-155), 4.0=AUTO_REVERSED(-159), 5.0=DECLINED(100)\n- CCCREDIT: CCAMT 6.0=TIMEOUT, 7.0=RETRYABLE_ERROR(-153), 8.0=GATEWAY_TIMEOUT(-155), 9.0=AUTO_REVERSED(-159), 10.0=DECLINED(100)\n- CCREVERSE: CCREVERSEAMT 11.0=TIMEOUT, 12.0=RETRYABLE_ERROR(-153), 13.0=GATEWAY_TIMEOUT(-155), 14.0=AUTO_REVERSED(-159), 15.0=DECLINED(100)\n- PPREQUESTPAYMENT: RNID value triggers scenario (TIMEOUT, RETRYABLE_ERROR, GATEWAY_TIMEOUT_RECONCILE, AUTO_REVERSED, DECLINED). Any other RNID = success.\n\nAll payment operations are routed through POST /v1/mock-gateway/{operation}.\nAdmin config endpoints: GET/PUT /v1/admin/config",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "CCAUTH",
+			"item": [
+				{
+					"name": "CCAUTH - Success",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCAUTH\",\n        \"CCAUTHTYPE\": \"SALE\",\n        \"CCAMT\": \"25.00\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"TRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCAUTH"]
+						}
+					}
+				},
+				{
+					"name": "CCAUTH - Timeout (CCAMT=1.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCAUTH\",\n        \"CCAUTHTYPE\": \"SALE\",\n        \"CCAMT\": \"1.00\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"TRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCAUTH"]
+						}
+					}
+				},
+				{
+					"name": "CCAUTH - Retryable Error -153 (CCAMT=2.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCAUTH\",\n        \"CCAUTHTYPE\": \"SALE\",\n        \"CCAMT\": \"2.00\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"TRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCAUTH"]
+						}
+					}
+				},
+				{
+					"name": "CCAUTH - Gateway Timeout -155 (CCAMT=3.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCAUTH\",\n        \"CCAUTHTYPE\": \"SALE\",\n        \"CCAMT\": \"3.00\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"TRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCAUTH"]
+						}
+					}
+				},
+				{
+					"name": "CCAUTH - Auto-Reversed -159 (CCAMT=4.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCAUTH\",\n        \"CCAUTHTYPE\": \"SALE\",\n        \"CCAMT\": \"4.00\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"TRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCAUTH"]
+						}
+					}
+				},
+				{
+					"name": "CCAUTH - Declined 100 (CCAMT=5.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCAUTH\",\n        \"CCAUTHTYPE\": \"SALE\",\n        \"CCAMT\": \"5.00\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"TRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCAUTH"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "CCCREDIT",
+			"item": [
+				{
+					"name": "CCCREDIT - Success",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCCREDIT\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"CCAMT\": \"25.00\",\n        \"CCLOOKUPTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCCREDIT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCCREDIT"]
+						}
+					}
+				},
+				{
+					"name": "CCCREDIT - Timeout (CCAMT=6.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCCREDIT\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"CCAMT\": \"6.00\",\n        \"CCLOOKUPTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCCREDIT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCCREDIT"]
+						}
+					}
+				},
+				{
+					"name": "CCCREDIT - Retryable Error -153 (CCAMT=7.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCCREDIT\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"CCAMT\": \"7.00\",\n        \"CCLOOKUPTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCCREDIT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCCREDIT"]
+						}
+					}
+				},
+				{
+					"name": "CCCREDIT - Gateway Timeout -155 (CCAMT=8.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCCREDIT\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"CCAMT\": \"8.00\",\n        \"CCLOOKUPTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCCREDIT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCCREDIT"]
+						}
+					}
+				},
+				{
+					"name": "CCCREDIT - Auto-Reversed -159 (CCAMT=9.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCCREDIT\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"CCAMT\": \"9.00\",\n        \"CCLOOKUPTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCCREDIT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCCREDIT"]
+						}
+					}
+				},
+				{
+					"name": "CCCREDIT - Declined 100 (CCAMT=10.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCCREDIT\",\n        \"REPTOKEN\": \"610000003286144D98AC4C7EB0D3E4E34EA2C747\",\n        \"CCAMT\": \"10.00\",\n        \"CCLOOKUPTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCCREDIT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCCREDIT"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "CCREVERSE",
+			"item": [
+				{
+					"name": "CCREVERSE - Success",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCREVERSE\",\n        \"CCTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"CCREVERSEAMT\": \"25.00\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCREVERSE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCREVERSE"]
+						}
+					}
+				},
+				{
+					"name": "CCREVERSE - Timeout (CCREVERSEAMT=11.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCREVERSE\",\n        \"CCTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"CCREVERSEAMT\": \"11.00\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCREVERSE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCREVERSE"]
+						}
+					}
+				},
+				{
+					"name": "CCREVERSE - Retryable Error -153 (CCREVERSEAMT=12.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCREVERSE\",\n        \"CCTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"CCREVERSEAMT\": \"12.00\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCREVERSE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCREVERSE"]
+						}
+					}
+				},
+				{
+					"name": "CCREVERSE - Gateway Timeout -155 (CCREVERSEAMT=13.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCREVERSE\",\n        \"CCTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"CCREVERSEAMT\": \"13.00\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCREVERSE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCREVERSE"]
+						}
+					}
+				},
+				{
+					"name": "CCREVERSE - Auto-Reversed -159 (CCREVERSEAMT=14.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCREVERSE\",\n        \"CCTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"CCREVERSEAMT\": \"14.00\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCREVERSE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCREVERSE"]
+						}
+					}
+				},
+				{
+					"name": "CCREVERSE - Declined 100 (CCREVERSEAMT=15.00)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCREVERSE\",\n        \"CCTRANIDENTGUID\": \"9f98d3f6-8dca-40e6-8115-79ef204f6edd\",\n        \"TRANIDENT\": \"0000000001\",\n        \"CCREVERSEAMT\": \"15.00\",\n        \"ENCODING\": \"UTF-8\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCREVERSE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCREVERSE"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "PPREQUESTPAYMENT",
+			"item": [
+				{
+					"name": "PPREQUESTPAYMENT - Success",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"123456\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"PPREQUESTPAYMENT\",\n        \"TXNAUTH\": \"8E8FEA9BDE29F79AA256799018F1EA66A3F8843B6E1C878A291B151E6FFD64A1\",\n        \"AUTHENTICATETILL\": \"2026-11-20T14:18:34.550-05:00Z\",\n        \"REPMERCHANTTOKENIDENT\": \"e942d2ae04e8438189b48c4614d8ba9520251120141834\",\n        \"DATE\": \"20261120\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/PPREQUESTPAYMENT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "PPREQUESTPAYMENT"]
+						}
+					}
+				},
+				{
+					"name": "PPREQUESTPAYMENT - Timeout (RNID=TIMEOUT)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"TIMEOUT\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"PPREQUESTPAYMENT\",\n        \"TXNAUTH\": \"8E8FEA9BDE29F79AA256799018F1EA66A3F8843B6E1C878A291B151E6FFD64A1\",\n        \"AUTHENTICATETILL\": \"2026-11-20T14:18:34.550-05:00Z\",\n        \"REPMERCHANTTOKENIDENT\": \"e942d2ae04e8438189b48c4614d8ba9520251120141834\",\n        \"DATE\": \"20261120\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/PPREQUESTPAYMENT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "PPREQUESTPAYMENT"]
+						}
+					}
+				},
+				{
+					"name": "PPREQUESTPAYMENT - Retryable Error -153 (RNID=RETRYABLE_ERROR)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"RETRYABLE_ERROR\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"PPREQUESTPAYMENT\",\n        \"TXNAUTH\": \"8E8FEA9BDE29F79AA256799018F1EA66A3F8843B6E1C878A291B151E6FFD64A1\",\n        \"AUTHENTICATETILL\": \"2026-11-20T14:18:34.550-05:00Z\",\n        \"REPMERCHANTTOKENIDENT\": \"e942d2ae04e8438189b48c4614d8ba9520251120141834\",\n        \"DATE\": \"20261120\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/PPREQUESTPAYMENT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "PPREQUESTPAYMENT"]
+						}
+					}
+				},
+				{
+					"name": "PPREQUESTPAYMENT - Gateway Timeout -155 (RNID=GATEWAY_TIMEOUT_RECONCILE)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"GATEWAY_TIMEOUT_RECONCILE\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"PPREQUESTPAYMENT\",\n        \"TXNAUTH\": \"8E8FEA9BDE29F79AA256799018F1EA66A3F8843B6E1C878A291B151E6FFD64A1\",\n        \"AUTHENTICATETILL\": \"2026-11-20T14:18:34.550-05:00Z\",\n        \"REPMERCHANTTOKENIDENT\": \"e942d2ae04e8438189b48c4614d8ba9520251120141834\",\n        \"DATE\": \"20261120\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/PPREQUESTPAYMENT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "PPREQUESTPAYMENT"]
+						}
+					}
+				},
+				{
+					"name": "PPREQUESTPAYMENT - Auto-Reversed -159 (RNID=AUTO_REVERSED)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"AUTO_REVERSED\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"PPREQUESTPAYMENT\",\n        \"TXNAUTH\": \"8E8FEA9BDE29F79AA256799018F1EA66A3F8843B6E1C878A291B151E6FFD64A1\",\n        \"AUTHENTICATETILL\": \"2026-11-20T14:18:34.550-05:00Z\",\n        \"REPMERCHANTTOKENIDENT\": \"e942d2ae04e8438189b48c4614d8ba9520251120141834\",\n        \"DATE\": \"20261120\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/PPREQUESTPAYMENT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "PPREQUESTPAYMENT"]
+						}
+					}
+				},
+				{
+					"name": "PPREQUESTPAYMENT - Declined (RNID=DECLINED)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"DECLINED\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"PPREQUESTPAYMENT\",\n        \"TXNAUTH\": \"8E8FEA9BDE29F79AA256799018F1EA66A3F8843B6E1C878A291B151E6FFD64A1\",\n        \"AUTHENTICATETILL\": \"2026-11-20T14:18:34.550-05:00Z\",\n        \"REPMERCHANTTOKENIDENT\": \"e942d2ae04e8438189b48c4614d8ba9520251120141834\",\n        \"DATE\": \"20261120\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/PPREQUESTPAYMENT",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "PPREQUESTPAYMENT"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Other Operations",
+			"item": [
+				{
+					"name": "CCFORCEAUTH (Capture) - Success",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCFORCEAUTH\",\n        \"SYSTEMTRACENUM\": \"MOCK_TRACE\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCFORCEAUTH",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCFORCEAUTH"]
+						}
+					}
+				},
+				{
+					"name": "CCRECEIPTRETRIEVE (Inquiry) - Success",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"TRANSACTIONTYPE\": \"CCRECEIPTRETRIEVE\",\n        \"SYSTEMTRACENUM\": \"MOCK_TRACE\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/CCRECEIPTRETRIEVE",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "CCRECEIPTRETRIEVE"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Tokenization",
+			"item": [
+				{
+					"name": "Tokenize Card",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"card_number\": \"4111 1111 1111 1111\",\n    \"exp\": \"1230\"\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/tokenization",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "tokenization"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "iFrame",
+			"item": [
+				{
+					"name": "Create iFrame Session",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"TRANSACTION\": {\n        \"RNID\": \"MOCK_ID\",\n        \"RNCERT\": \"MOCK_CERT\",\n        \"REFERURL\": \"http://localhost:8080/callback\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/iframe-session",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "iframe-session"]
+						}
+					}
+				},
+				{
+					"name": "Get Mock iFrame",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/mock-gateway/iframe?session_id=mock-session&refer_url=http://localhost:8080/callback",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "mock-gateway", "iframe"],
+							"query": [
+								{
+									"key": "session_id",
+									"value": "mock-session"
+								},
+								{
+									"key": "refer_url",
+									"value": "http://localhost:8080/callback"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "Get Config",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/admin/config",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "admin", "config"]
+						}
+					}
+				},
+				{
+					"name": "Update Config",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"timeout_sleep_seconds\": 2,\n    \"timeout_fail_count\": 1\n}"
+						},
+						"url": {
+							"raw": "{{mock_gateway_url}}/v1/admin/config",
+							"host": ["{{mock_gateway_url}}"],
+							"path": ["v1", "admin", "config"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Root - Service Status",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{mock_gateway_url}}/",
+							"host": ["{{mock_gateway_url}}"],
+							"path": [""]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "mock_gateway_url",
+			"value": "http://localhost:8083"
+		}
+	]
+}
