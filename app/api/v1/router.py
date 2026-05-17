@@ -532,6 +532,46 @@ async def _handle_wallet_ccauth_impl(
     return Response(content=content, media_type="application/x-www-form-urlencoded")
 
 
+class ApplePayValidateMerchantRequest(BaseModel):
+    validationURL: str
+    merchantIdentifier: Optional[str] = None
+    displayName: Optional[str] = None
+
+
+@router.post(
+    "/v1/apple-pay/validate-merchant",
+    tags=["wallet"],
+    summary="Apple Pay — Mock Merchant Validation",
+    description="""
+Mock Apple Pay merchant validation endpoint.
+
+In production this endpoint proxies to Apple's servers using a Tempus-issued
+merchant certificate (mTLS). Here it returns a plausible-looking opaque session
+object that the browser can pass directly to `session.completeMerchantValidation()`.
+
+The `validationURL` field is logged server-side but not actually contacted.
+""",
+)
+async def apple_pay_validate_merchant(body: ApplePayValidateMerchantRequest):
+    import time
+    now_ms = int(time.time() * 1000)
+    session_id = uuid.uuid4().hex
+    print(f"Apple Pay validate-merchant — validationURL: {body.validationURL}")
+    return {
+        "epochTimestamp": now_ms,
+        "expiresAt": now_ms + 3_600_000,
+        "merchantSessionIdentifier": f"SSH{session_id[:24].upper()}",
+        "nonce": session_id[24:40],
+        "merchantIdentifier": body.merchantIdentifier or "mock.merchant.hatchpay",
+        "domainName": "localhost",
+        "displayName": body.displayName or "HatchPay Mock",
+        "signature": "mock_signature_" + session_id,
+        "operationalAnalyticsIdentifier": "HatchPay:mock:0",
+        "retries": 0,
+        "pspId": "mock_psp_" + session_id[:8],
+    }
+
+
 def _resolve_scenario_from_rnid(rnid: str) -> Optional[MockScenario]:
     """Maps RNID values to mock scenarios for PPREQUESTPAYMENT."""
     scenario_map = {
