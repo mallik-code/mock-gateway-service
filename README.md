@@ -34,10 +34,10 @@ The service is deployed to DEV, QA, and UAT only. Use the Cloud Run service URL 
 
 | Environment | Cloud Run service | Backend URL | Dashboard UI |
 | :---------- | :---------------- | :---------- | :----------- |
-| DEV | `hg-hatch-pay-mock-gateway-svc-us-central1` | `<DEV_CLOUD_RUN_URL>` | `<DEV_CLOUD_RUN_URL>/ui/dashboard` |
-| QA | `hg-hatch-pay-mock-gateway-svc-us-central1` | `<QA_CLOUD_RUN_URL>` | `<QA_CLOUD_RUN_URL>/ui/dashboard` |
-| UAT us-central1 | `hg-hatch-pay-mock-gateway-svc-us-central1` | `<UAT_US_CENTRAL1_CLOUD_RUN_URL>` | `<UAT_US_CENTRAL1_CLOUD_RUN_URL>/ui/dashboard` |
-| UAT us-west4 | `hg-hatch-pay-mock-gateway-svc-us-west4` | `<UAT_US_WEST4_CLOUD_RUN_URL>` | `<UAT_US_WEST4_CLOUD_RUN_URL>/ui/dashboard` |
+| DEV | `hg-EASY-PAY-mock-gateway-svc-us-central1` | `<DEV_CLOUD_RUN_URL>` | `<DEV_CLOUD_RUN_URL>/ui/dashboard` |
+| QA | `hg-EASY-PAY-mock-gateway-svc-us-central1` | `<QA_CLOUD_RUN_URL>` | `<QA_CLOUD_RUN_URL>/ui/dashboard` |
+| UAT us-central1 | `hg-EASY-PAY-mock-gateway-svc-us-central1` | `<UAT_US_CENTRAL1_CLOUD_RUN_URL>` | `<UAT_US_CENTRAL1_CLOUD_RUN_URL>/ui/dashboard` |
+| UAT us-west4 | `hg-EASY-PAY-mock-gateway-svc-us-west4` | `<UAT_US_WEST4_CLOUD_RUN_URL>` | `<UAT_US_WEST4_CLOUD_RUN_URL>/ui/dashboard` |
 
 ## Endpoints
 
@@ -208,7 +208,7 @@ Via Swagger UI (`http://localhost:8083/docs`):
 
 ### Payment Proxy Service Timeout Configuration
 
-The mock's sleep works in conjunction with the **payment proxy service** (`hatch-pay-payment-proxy-service`) timeout settings:
+The mock's sleep works in conjunction with the **payment proxy service** (`EASY-PAY-payment-proxy-service`) timeout settings:
 
 | Setting | File | Current Value | Notes |
 | :------ | :--- | :------------ | :---- |
@@ -346,10 +346,10 @@ python -m app.main
 
 ```bash
 # Build
-docker build -f cicd/docker/Dockerfile -t hg-hatch-pay-mock-gateway-service .
+docker build -f cicd/docker/Dockerfile -t hg-EASY-PAY-mock-gateway-service .
 
 # Run (port 8083 externally, 8080 internally)
-docker run -d --name mock-gateway -p 8083:8080 -e WORKERS=1 hg-hatch-pay-mock-gateway-service
+docker run -d --name mock-gateway -p 8083:8080 -e WORKERS=1 hg-EASY-PAY-mock-gateway-service
 ```
 
 ### Using Docker Compose

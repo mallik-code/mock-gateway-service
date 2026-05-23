@@ -74,10 +74,10 @@ POST http://localhost:8083/v1/tokenization
 
 ### Payment Orchestrator Setup
 
-To configure the mock gateway in your local database, insert the following record into the `hatch_pay.payment_orchestrators` table:
+To configure the mock gateway in your local database, insert the following record into the `easy_pay.payment_orchestrators` table:
 
 ```sql
-INSERT INTO hatch_pay.payment_orchestrators (
+INSERT INTO easy_pay.payment_orchestrators (
     id,
     business_unit_id,
     name,
@@ -117,12 +117,12 @@ For a complete local setup, use this seed script:
 
 ```sql
 -- Ensure tenant exists
-INSERT INTO hatch_pay.tenants (id, name, is_active)
+INSERT INTO easy_pay.tenants (id, name, is_active)
 VALUES ('test-tenant-001', 'Test Tenant', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Ensure business unit exists
-INSERT INTO hatch_pay.business_units (
+INSERT INTO easy_pay.business_units (
     id,
     tenant_id,
     name,
@@ -136,7 +136,7 @@ INSERT INTO hatch_pay.business_units (
 ON CONFLICT (id) DO NOTHING;
 
 -- Insert mock gateway orchestrator
-INSERT INTO hatch_pay.payment_orchestrators (
+INSERT INTO easy_pay.payment_orchestrators (
     id,
     business_unit_id,
     name,
@@ -198,12 +198,12 @@ Add the mock gateway service to your `docker-compose.yml`:
 services:
   mock-gateway:
     build:
-      context: ./hatch-pay-mock-gateway-service
+      context: ./EASY-PAY-mock-gateway-service
       dockerfile: Dockerfile
     ports:
       - "8083:8083"
     networks:
-      - hatch-pay-network
+      - EASY-PAY-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8083/CCAUTH"]
       interval: 10s
@@ -220,8 +220,8 @@ services:
 | **Name**                     | Tempus Orchestrator                                            | Mock Tempus Orchestrator                |
 | **Payment Gateway**          | TEMPUS                                                         | TEMPUS                                  |
 | **Gateway URL**              | `https://QA1.spectrumretailnet.com/PPSAPI`                     | `http://localhost:8083`                 |
-| **iFrame URL**               | `https://aaahatchpay-pp-prtldev.spectrumretailnet.com/PP?PAGE` | `http://localhost:8083/v1/iframe`       |
-| **Tokenizer API URL**        | `https://AAAHatchPay-PP-PRTLDEV.SPECTRUMRETAILNET.COM`         | `http://localhost:8083/v1/tokenization` |
+| **iFrame URL**               | `https://aaaEasyPay-pp-prtldev.spectrumretailnet.com/PP?PAGE` | `http://localhost:8083/v1/iframe`       |
+| **Tokenizer API URL**        | `https://AAAEasyPay-PP-PRTLDEV.SPECTRUMRETAILNET.COM`         | `http://localhost:8083/v1/tokenization` |
 | **Gateway Authentication**   | Tempus Custom Auth                                             | Tempus Custom Auth                      |
 | **Accepted Payment Methods** | CC                                                             | CC                                      |
 
@@ -276,7 +276,7 @@ curl -X POST http://localhost:8083/v1/mock-gateway/CCAUTH \
 ### Local Python
 
 ```bash
-cd C:\projects\hatch-pay\backend\hatch-pay-mock-gateway-service
+cd C:\projects\EASY-PAY\backend\EASY-PAY-mock-gateway-service
 pip install -r requirements.txt
 python -m app.main
 ```
@@ -286,7 +286,7 @@ The service will start on `http://localhost:8083`.
 ### Docker
 
 ```bash
-cd C:\projects\hatch-pay\backend\hatch-pay-mock-gateway-service
+cd C:\projects\EASY-PAY\backend\EASY-PAY-mock-gateway-service
 docker build -t mock-gateway .
 docker run -p 8083:8083 mock-gateway
 ```
@@ -384,7 +384,7 @@ Verify your payment orchestrator configuration:
 
 ```sql
 SELECT id, name, gateway_url, iframe_url, tokenizer_api_url
-FROM hatch_pay.payment_orchestrators
+FROM easy_pay.payment_orchestrators
 WHERE payment_gateway = 'TEMPUS';
 ```
 

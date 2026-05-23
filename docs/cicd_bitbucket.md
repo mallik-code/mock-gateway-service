@@ -1,6 +1,6 @@
 # Mock Gateway Service - Bitbucket CI/CD Changes Report
 
-> Comparison of **hatch-pay-payment-proxy-service** (reference) vs **hatch-pay-mock-gateway-service** (target)
+> Comparison of **EASY-PAY-payment-proxy-service** (reference) vs **EASY-PAY-mock-gateway-service** (target)
 > to make the mock gateway service deployable to Cloud Run from Bitbucket Pipelines.
 
 ---
@@ -59,10 +59,10 @@ These must be set per deployment environment in Bitbucket repository settings.
 | `DEPLOY_SERVICE_ACCOUNT` | **TODO** (missing from config doc) | `gcloud-setup.sh` → impersonates this SA to authenticate pipeline to GCP |
 | `DEPLOY_PROJECT_ID` | **TODO** (missing from config doc) | `gcloud-setup.sh` → sets GCP project; `build-container.sh` → tags/pushes image to Artifact Registry; `deploy-cloud-run.sh` → pulls image for deploy |
 | `APPLICATION_ENV` | **TODO** (base64-encoded `.env`) | `build-container.sh` → decoded into `.env` file baked into Docker image |
-| `DOCKER_SERVICE_NAME` | `hg-hatch-pay-mock-gateway-service` | `build-container.sh` → Docker image name; `deploy-cloud-run.sh` → image reference |
-| `CLOUDRUN_NAME` | `hg-hatch-pay-mock-gateway-svc-us-central1` | `deploy-cloud-run.sh` → Cloud Run service name |
+| `DOCKER_SERVICE_NAME` | `hg-EASY-PAY-mock-gateway-service` | `build-container.sh` → Docker image name; `deploy-cloud-run.sh` → image reference |
+| `CLOUDRUN_NAME` | `hg-EASY-PAY-mock-gateway-svc-us-central1` | `deploy-cloud-run.sh` → Cloud Run service name |
 | `CLOUDRUN_REGION` | `us-central1` | `deploy-cloud-run.sh` → deployment region |
-| `CLOUDRUN_SERVICE_ACCOUNT` | `hatch-pay-dev-cr@hg-zcqmtq5ygdrp84mw0zqc.iam.gserviceaccount.com` | `deploy-cloud-run.sh` → runtime identity of the Cloud Run service |
+| `CLOUDRUN_SERVICE_ACCOUNT` | `EASY-PAY-dev-cr@hg-zcqmtq5ygdrp84mw0zqc.iam.gserviceaccount.com` | `deploy-cloud-run.sh` → runtime identity of the Cloud Run service |
 | `MIN_INSTANCES` | **TODO** (missing from config doc) | `deploy-cloud-run.sh` → `--min-instances` autoscaling floor |
 | `MAX_INSTANCES` | **TODO** (missing from config doc) | `deploy-cloud-run.sh` → `--max-instances` autoscaling ceiling |
 | `MEMORY` | `512Mi` | `deploy-cloud-run.sh` → `--memory` per instance |
@@ -76,10 +76,10 @@ These must be set per deployment environment in Bitbucket repository settings.
 | `DEPLOY_SERVICE_ACCOUNT` | `hg-inv-tf-sa@hg-inv-tf-state-a1fu.iam.gserviceaccount.com` |
 | `DEPLOY_PROJECT_ID` | `hg-9smgx0nnq2cb517cuhnu` |
 | `APPLICATION_ENV` | **TODO** (base64-encoded `.env`) |
-| `DOCKER_SERVICE_NAME` | `hg-hatch-pay-mock-gateway-service` |
-| `CLOUDRUN_NAME` | `hg-hatch-pay-mock-gateway-svc-us-central1` |
+| `DOCKER_SERVICE_NAME` | `hg-EASY-PAY-mock-gateway-service` |
+| `CLOUDRUN_NAME` | `hg-EASY-PAY-mock-gateway-svc-us-central1` |
 | `CLOUDRUN_REGION` | `us-central1` |
-| `CLOUDRUN_SERVICE_ACCOUNT` | `hatch-pay-qa-cr@hg-9smgx0nnq2cb517cuhnu.iam.gserviceaccount.com` |
+| `CLOUDRUN_SERVICE_ACCOUNT` | `EASY-PAY-qa-cr@hg-9smgx0nnq2cb517cuhnu.iam.gserviceaccount.com` |
 | `MIN_INSTANCES` | `0` |
 | `MAX_INSTANCES` | `1` |
 | `MEMORY` | `512Mi` |
@@ -93,12 +93,12 @@ These must be set per deployment environment in Bitbucket repository settings.
 | `DEPLOY_SERVICE_ACCOUNT` | `hg-inv-tf-sa@hg-inv-tf-state-a1fu.iam.gserviceaccount.com` |
 | `DEPLOY_PROJECT_ID` | `hg-lvcapq5xg6jbjqr2h816` |
 | `APPLICATION_ENV_1` / `APPLICATION_ENV_2` | **TODO** (base64-encoded `.env` per region) |
-| `DOCKER_SERVICE_NAME` | `hg-hatch-pay-mock-gateway-service` |
-| `CLOUDRUN_NAME_1` | `hg-hatch-pay-mock-gateway-svc-us-central1` |
-| `CLOUDRUN_NAME_2` | `hg-hatch-pay-mock-gateway-svc-us-west4` |
+| `DOCKER_SERVICE_NAME` | `hg-EASY-PAY-mock-gateway-service` |
+| `CLOUDRUN_NAME_1` | `hg-EASY-PAY-mock-gateway-svc-us-central1` |
+| `CLOUDRUN_NAME_2` | `hg-EASY-PAY-mock-gateway-svc-us-west4` |
 | `CLOUDRUN_REGION_1` | `us-central1` |
 | `CLOUDRUN_REGION_2` | `us-west4` |
-| `CLOUDRUN_SERVICE_ACCOUNT` | `hatch-pay-uat-cr@hg-lvcapq5xg6jbjqr2h816.iam.gserviceaccount.com` |
+| `CLOUDRUN_SERVICE_ACCOUNT` | `EASY-PAY-uat-cr@hg-lvcapq5xg6jbjqr2h816.iam.gserviceaccount.com` |
 | `MIN_INSTANCES` | `1` |
 | `MAX_INSTANCES` | `1` |
 | `MEMORY` | `512Mi` |
